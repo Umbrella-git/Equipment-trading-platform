@@ -1,0 +1,54 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Microsoft YaHei', sans-serif; }
+
+.equipment-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+@media (max-width: 768px) { .equipment-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.row-pending.ant-table-row > td { background-color: #fff7e6 !important; }
+.row-approved.ant-table-row > td { background-color: #e6f4ff !important; }
+.row-rejected.ant-table-row > td { background-color: #fff1f0 !important; }
+.row-listed.ant-table-row > td { background-color: #f6ffed !important; }
+.row-auction.ant-table-row > td { background-color: #f9f0ff !important; }
+.row-sold.ant-table-row > td { background-color: #fffbe6 !important; }
+.row-settled.ant-table-row > td { background-color: #e6fffb !important; }
+
+.row-pending.ant-table-row:hover > td { background-color: #ffd591 !important; }
+.row-approved.ant-table-row:hover > td { background-color: #bae0ff !important; }
+.row-rejected.ant-table-row:hover > td { background-color: #ffccc7 !important; }
+.row-listed.ant-table-row:hover > td { background-color: #d9f7be !important; }
+.row-auction.ant-table-row:hover > td { background-color: #efdbff !important; }
+.row-sold.ant-table-row:hover > td { background-color: #fff1b8 !important; }
+.row-settled.ant-table-row:hover > td { background-color: #b5f5ec !important; }
+
+.ant-table-tbody .ant-table-row > td { border-bottom: 3px solid #fff !important; }
+
+/* resize handle */
+.ant-table-thead th.react-resizable {
+  position: relative;
+}
+.ant-table-thead .react-resizable-handle-e {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  height: 100%;
+  margin-top: 0;
+  cursor: col-resize;
+  background: transparent;
+  z-index: 1;
+}
+.ant-table-thead .react-resizable-handle-e:hover {
+  background: #1677ff;
+}
+.ant-table-thead .react-resizable-handle-e::after {
+  display: none;
+}
+
+/* drag-over highlight */
+.ant-table-thead th[draggable="true"] {
+  cursor: grab;
+}
+.ant-table-thead th[draggable="true"]:active {
+  cursor: grabbing;
+}

@@ -1,0 +1,23 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "matcher": "",
+        "command": "/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -ExecutionPolicy Bypass -File \"d:/MyJob/equipment-trading-platform/stop-servers.ps1\"",
+        "shell": "bash"
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash",
+      "Write(d:\\MyJob\\equipment-trading-platform\\**)",
+      "Edit(d:\\MyJob\\equipment-trading-platform\\**)",
+      "Read(d:\\MyJob\\equipment-trading-platform\\**)",
+      "Glob",
+      "Grep",
+      "WebFetch",
+      "WebSearch"
+    ]
+  }
+}
