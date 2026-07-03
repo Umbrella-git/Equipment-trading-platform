@@ -1,10 +1,31 @@
-import { useState, useCallback, useMemo } from 'react';
-import { Resizable } from 'react-resizable';
-import 'react-resizable/css/styles.css';
+import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 
 export default function useResizableColumns(baseColumns) {
   const [widths, setWidths] = useState({});
   const [order, setOrder] = useState(null);
+  const resizing = useRef(null);
+
+  useEffect(() => {
+    const onMove = (e) => {
+      if (!resizing.current) return;
+      const { key, startX, startWidth } = resizing.current;
+      const diff = e.clientX - startX;
+      setWidths(prev => ({ ...prev, [key]: Math.max(60, startWidth + diff) }));
+    };
+    const onUp = () => {
+      if (resizing.current) {
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+        resizing.current = null;
+      }
+    };
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+    return () => {
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+    };
+  }, []);
 
   const columns = useMemo(() => {
     const ordered = order || baseColumns;
@@ -17,43 +38,61 @@ export default function useResizableColumns(baseColumns) {
     return merged;
   }, [baseColumns, widths, order]);
 
-  const handleResize = useCallback((key) => (e, { size }) => {
-    setWidths(prev => ({ ...prev, [key]: Math.max(60, size.width) }));
-  }, []);
-
   function ResizableHeader(props) {
-    const { onResize, width, ...rest } = props;
-    if (!width) return <th {...rest} />;
+    const { width: colWidth, ...rest } = props;
+    if (!colWidth) return <th {...rest} />;
+
+    const handleMouseDown = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      resizing.current = {
+        key: rest['data-col-key'],
+        startX: e.clientX,
+        startWidth: colWidth,
+      };
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+    };
+
     return (
-      <Resizable width={width} height={0} onResize={onResize} axis="x" resizeHandles={['e']} draggableOpts={{ enableUserSelectHack: false }}>
-        <th {...rest} />
-      </Resizable>
+      <th {...rest} style={{ ...rest.style, position: 'relative' }}>
+        {rest.children}
+        <div
+          onMouseDown={handleMouseDown}
+          style={{
+            position: 'absolute', right: 0, top: 0, bottom: 0,
+            width: 8, cursor: 'col-resize', zIndex: 1,
+            background: 'transparent',
+          }}
+        />
+      </th>
     );
   }
 
-  const wrappedColumns = columns.map((col, idx) => ({
-    ...col,
-    onHeaderCell: () => ({
-      width: col.width,
-      onResize: handleResize(col.key),
-      'data-col-idx': idx,
-      draggable: true,
-      onDragStart: (e) => {
-        if (e.target.closest('.react-resizable-handle')) {
-          e.preventDefault();
-          return;
-        }
-        e.dataTransfer.effectAllowed = 'move';
-        e.dataTransfer.setData('text/colIdx', String(idx));
+  const wrappedColumns = columns.map((col, idx) => {
+    const origOnCell = col.onCell;
+    return {
+      ...col,
+      onHeaderCell: () => ({
+        width: col.width,
+        'data-col-key': col.key,
+        'data-col-idx': idx,
+        draggable: true,
+        onDragStart: (e) => {
+          if (resizing.current) { e.preventDefault(); return; }
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/colIdx', String(idx));
+        },
+      }),
+      onCell: (record) => {
+        const base = origOnCell ? origOnCell(record) : {};
+        return { ...base, style: { ...(base.style || {}), width: col.width, minWidth: col.width } };
       },
-    }),
-  }));
+    };
+  });
 
   const onHeaderRow = () => ({
-    onDragOver: (e) => {
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
-    },
+    onDragOver: (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; },
     onDrop: (e) => {
       e.preventDefault();
       const th = e.target.closest('th');
@@ -70,9 +109,7 @@ export default function useResizableColumns(baseColumns) {
     },
   });
 
-  const components = {
-    header: { cell: ResizableHeader },
-  };
+  const components = { header: { cell: ResizableHeader } };
 
   return { columns: wrappedColumns, components, onHeaderRow };
 }

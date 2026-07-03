@@ -1,0 +1,16 @@
+{
+  "name": "d4eq-activation-server",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^11.6.0",
+    "express": "^4.21.1",
+    "jsonwebtoken": "^9.0.3"
+  }
+}

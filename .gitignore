@@ -6,3 +6,21 @@ uploads/*_coded.*
 *.log
 .DS_Store
 Thumbs.db
+
+# Database files
+/data.db
+/data.db-shm
+/data.db-wal
+server/data.db
+server/data.db-shm
+server/data.db-wal
+
+# Uploaded images
+server/uploads/
+
+# Archives
+*.tar.gz
+
+# Activation server
+activation-server/node_modules/
+activation-server/licenses.db

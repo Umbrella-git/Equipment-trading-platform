@@ -1,14 +1,16 @@
 import { Router } from 'express';
-import { list, detail, create, batchCreate, batchStatus, update, remove, restore, permanentDelete, stats, searchByProps, lookupByCode, categoryFields } from '../controllers/items.js';
+import { list, detail, create, batchCreate, batchStatus, update, remove, restore, permanentDelete, stats, searchByProps, lookupByCode, sourcesList, categoryFields, priceSuggest } from '../controllers/items.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { upload } from '../middleware/upload.js';
 
 const router = Router();
 
 router.get('/fields', categoryFields);
+router.get('/sources', authMiddleware, sourcesList);
 router.get('/stats', authMiddleware, stats);
 router.get('/', authMiddleware, list);
 router.get('/code/:code', authMiddleware, lookupByCode);
+router.get('/:id/price-suggest', authMiddleware, priceSuggest);
 router.get('/:id', authMiddleware, detail);
 router.post('/', authMiddleware, upload.single('image'), create);
 router.post('/search-props', authMiddleware, searchByProps);

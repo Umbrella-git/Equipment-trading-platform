@@ -36,15 +36,15 @@ export default function Dashboard() {
     <div>
       <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 20 }}>管理后台概览</h2>
       <Card style={{ marginBottom: 16 }}>
-        <Statistic title="物品总数" value={stats.total || 0} prefix={<AppstoreOutlined />} valueStyle={{ color: '#1677ff' }} />
+        <Statistic title="物品总数" value={stats.total || 0} prefix={<AppstoreOutlined />} styles={{ content: { color: '#1677ff' } }} />
       </Card>
       {GROUPS.map(g => (
         <div key={g.label} style={{ marginBottom: 16 }}>
-          <Divider orientation="left" plain style={{ fontSize: 14, fontWeight: 500 }}>{g.label}</Divider>
-          <Row gutter={[16, 16]}>
+          <Divider titlePlacement="left" plain style={{ fontSize: 14, fontWeight: 500 }}>{g.label}</Divider>
+          <Row gutter={[16, 16]} className="dashboard-cols">
             {g.keys.map(c => (
               <Col span={g.keys.length <= 3 ? 8 : 12} key={c.key}>
-                <Card><Statistic title={c.title} value={stats[c.key] || 0} prefix={c.icon} valueStyle={{ color: c.color }} /></Card>
+                <Card><Statistic title={c.title} value={stats[c.key] || 0} prefix={c.icon} styles={{ content: { color: c.color } }} /></Card>
               </Col>
             ))}
           </Row>

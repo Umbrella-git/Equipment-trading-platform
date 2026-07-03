@@ -1,9 +1,6 @@
 import sharp from 'sharp';
 import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const uploadDir = path.join(__dirname, '..', '..', 'uploads');
+import { UPLOADS_DIR } from '../utils/paths.js';
 
 export function generateCode(id) {
   const now = new Date();
@@ -15,7 +12,7 @@ export function generateCode(id) {
 }
 
 export async function embedCodeInImage(imagePath, code) {
-  const fullPath = path.join(uploadDir, path.basename(imagePath));
+  const fullPath = path.join(UPLOADS_DIR, path.basename(imagePath));
   // subtle watermark: small white text with shadow, bottom-right corner
   const svgOverlay = `<svg width="280" height="40">
     <defs>

@@ -22,33 +22,26 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Micr
 
 .ant-table-tbody .ant-table-row > td { border-bottom: 3px solid #fff !important; }
 
-/* resize handle */
-.ant-table-thead th.react-resizable {
-  position: relative;
-}
-.ant-table-thead .react-resizable-handle-e {
-  position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  width: 8px;
-  height: 100%;
-  margin-top: 0;
-  cursor: col-resize;
-  background: transparent;
-  z-index: 1;
-}
-.ant-table-thead .react-resizable-handle-e:hover {
-  background: #1677ff;
-}
-.ant-table-thead .react-resizable-handle-e::after {
-  display: none;
-}
-
 /* drag-over highlight */
 .ant-table-thead th[draggable="true"] {
   cursor: grab;
 }
 .ant-table-thead th[draggable="true"]:active {
   cursor: grabbing;
+}
+
+/* ===== Mobile adaptation ===== */
+@media (max-width: 768px) {
+  .hide-mobile { display: none !important; }
+  .show-mobile { display: block !important; }
+  .mobile-full { width: 100% !important; }
+  .mobile-stack { flex-direction: column !important; gap: 8px !important; }
+  .mobile-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  .recog-grid { grid-template-columns: 1fr !important; }
+  .login-card { width: 100% !important; margin: 0 16px; }
+}
+
+@media (min-width: 769px) {
+  .show-mobile { display: none !important; }
 }

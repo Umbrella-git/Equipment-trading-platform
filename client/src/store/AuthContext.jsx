@@ -8,6 +8,19 @@ export function AuthProvider({ children }) {
     const saved = localStorage.getItem('user');
     return saved ? JSON.parse(saved) : null;
   });
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      api.get('/auth/me').then(res => {
+        localStorage.setItem('user', JSON.stringify(res.data));
+        setUser(res.data);
+      }).catch(() => {}).finally(() => setReady(true));
+    } else {
+      setReady(true);
+    }
+  }, []);
 
   const login = async (username, password) => {
     const { data } = await api.post('/auth/login', { username, password });
@@ -17,8 +30,8 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
-  const register = async (username, password, phone, address) => {
-    const { data } = await api.post('/auth/register', { username, password, phone, address });
+  const register = async (username, password, inviteCode) => {
+    const { data } = await api.post('/auth/register', { username, password, inviteCode });
     localStorage.setItem('token', data.token);
     localStorage.setItem('user', JSON.stringify(data.user));
     setUser(data.user);
@@ -32,7 +45,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout }}>
+    <AuthContext.Provider value={{ user, ready, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

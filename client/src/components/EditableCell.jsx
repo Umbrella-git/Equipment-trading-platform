@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { Input, Select } from 'antd';
 
+const DIRECT_COLS = ['name', 'source', 'category', 'note'];
+
 export default function EditableCell({ children, editable, onEdit, selectOptions, inputType, record, dataIndex, ...rest }) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState('');
 
-  const startEdit = () => {
-    const raw = ['name', 'source'].includes(dataIndex)
+  const startEdit = (e) => {
+    e.stopPropagation();
+    const raw = DIRECT_COLS.includes(dataIndex)
       ? record[dataIndex] || ''
       : (record.properties?.[dataIndex] || '');
     setValue(raw);
@@ -15,14 +18,14 @@ export default function EditableCell({ children, editable, onEdit, selectOptions
 
   const save = () => {
     setEditing(false);
-    const origVal = ['name', 'source'].includes(dataIndex)
+    const origVal = DIRECT_COLS.includes(dataIndex)
       ? record[dataIndex] || ''
       : (record.properties?.[dataIndex] || '');
     if (String(value) !== String(origVal)) onEdit(value);
   };
 
   return (
-    <td {...rest} data-editable={editable ? 'true' : undefined} onClick={editable ? startEdit : undefined}>
+    <td {...rest} data-editable={editable ? 'true' : undefined}>
       {editing ? (
         selectOptions ? (
           <Select
@@ -33,7 +36,9 @@ export default function EditableCell({ children, editable, onEdit, selectOptions
             size="small"
             autoFocus
             open
-            options={selectOptions.map(o => ({ value: o, label: o || '-' }))}
+            onClick={e => e.stopPropagation()}
+            popupRender={menu => <div onClick={e => e.stopPropagation()}>{menu}</div>}
+            options={selectOptions.map(o => typeof o === 'object' ? o : { value: o, label: o || '-' })}
           />
         ) : (
           <Input
@@ -43,10 +48,15 @@ export default function EditableCell({ children, editable, onEdit, selectOptions
             onPressEnter={save}
             size="small"
             autoFocus
+            onClick={e => e.stopPropagation()}
             style={{ width: '100%' }}
           />
         )
-      ) : children}
+      ) : (
+        <span onClick={editable ? startEdit : undefined} style={{ cursor: editable ? 'pointer' : undefined, display: 'inline-block', width: '100%', minHeight: 20 }}>
+          {children}
+        </span>
+      )}
     </td>
   );
 }

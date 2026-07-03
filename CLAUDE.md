@@ -18,6 +18,7 @@ React 18 + Vite + Ant Design 6.x + React Router 6 | Node.js + Express + better-s
 6. **OCR**：接口预留，当前 mock 模式，provider 通过 settings 表配置（mock/baidu/tesseract/custom）。
 7. **权限**：价格仅 admin 显示，source 自动填登录用户名。
 8. **Bash 权限**：项目目录内 npm/node/git/文件操作直接执行，无需确认。
+9. **生产数据库保护**：ECS 生产环境 `C:\app\equipment-trading-platform\server\data.db` 为真实用户数据。任何涉及删除、覆盖、清空生产数据库的操作（包括 `taskkill /F /IM node.exe` 可能波及数据、`rm` data.db、drop table、seed 脚本覆盖等），必须立即停止并明确警告，等待用户二次确认后才能执行。
 
 ## 服务
 

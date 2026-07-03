@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { Button, Input, Select, Space, DatePicker, Popconfirm, Dropdown, Tooltip } from 'antd';
-import { UploadOutlined, DeleteOutlined, CameraOutlined, DownloadOutlined } from '@ant-design/icons';
+import { DeleteOutlined, CameraOutlined, DownloadOutlined } from '@ant-design/icons';
+import api from '../services/api';
 
 const STATUS_MAP = {
   pending: { label: '待审核', color: 'orange' },
@@ -19,6 +20,7 @@ const SORT_OPTS = [
   { value: 'auctioned_at', label: '拍卖时间', groups: ['operation','trade'] },
   { value: 'sold_at', label: '售出时间', groups: ['trade'] },
   { value: 'settled_at', label: '结算时间', groups: ['trade'] },
+  { value: 'id', label: '图片编号', groups: ['review','operation','trade'] },
 ];
 
 export default function EquipmentToolbar({
@@ -26,15 +28,21 @@ export default function EquipmentToolbar({
   dateRange, onDateRangeChange,
   pageSize, onPageSizeChange,
   sortBy, onSortByChange,
+  sourceFilter, onSourceFilterChange,
   statusGroup,
   selectedRowKeys, trashMode, stats,
   onBatchStatus, onDeleteSelected,
-  onUploadOpen, onImageSearch, onDownloadImages,
-  canUpload = true, canEdit = true, canDelete = true,
+  onImageSearch, onDownloadImages,
+  canEdit = true, canDelete = true,
   batchAllowedStatuses = [],
 }) {
   const imgInputRef = useRef(null);
   const [imgSearching, setImgSearching] = useState(false);
+  const [sources, setSources] = useState([]);
+
+  useEffect(() => {
+    api.get('/items/sources').then(res => setSources(res.data || [])).catch(() => {});
+  }, []);
 
   const handleSearch = async (files) => {
     setImgSearching(true);
@@ -44,19 +52,24 @@ export default function EquipmentToolbar({
 
   return (
     <>
-      <Space style={{ marginBottom: 12, width: '100%', justifyContent: 'space-between' }} wrap>
-        <Space>
+      <Space style={{ marginBottom: 12, width: '100%', justifyContent: 'space-between' }} wrap className="mobile-stack">
+        <Space wrap className="mobile-stack">
           <Input.Search
-            placeholder="搜索物品..."
+            placeholder="编号/名称搜索..."
             value={keyword}
             onChange={e => onKeywordChange(e.target.value)}
             style={{ width: 200 }}
+            className="mobile-full"
             allowClear
             suffix={
               <Tooltip title="以图搜物（支持多选）"><Button size="small" type="text" icon={<CameraOutlined />} loading={imgSearching} onClick={() => imgInputRef.current?.click()} style={{ color: '#999' }} /></Tooltip>
             }
           />
-          <DatePicker.RangePicker value={dateRange} onChange={onDateRangeChange} allowClear style={{ width: 240 }} placeholder={['上传起', '上传止']} />
+          <DatePicker.RangePicker value={dateRange} onChange={onDateRangeChange} allowClear style={{ width: 240 }} className="mobile-full" placeholder={['上传起', '上传止']} />
+          <Select value={sourceFilter || undefined} onChange={v => onSourceFilterChange(v || '')} showSearch
+            placeholder="来源筛选" style={{ width: 140 }} className="mobile-full"
+            filterOption={(input, option) => option.label.toLowerCase().includes(input.toLowerCase())}
+            options={[{ value: '', label: '全部' }, ...sources.map(s => ({ value: s.code, label: s.username !== s.code ? `${s.username} (${s.code})` : s.code }))]} />
           <Select value={pageSize} onChange={onPageSizeChange} style={{ width: 100 }}>
             <Select.Option value={10}>10条/页</Select.Option>
             <Select.Option value={20}>20条/页</Select.Option>
@@ -65,7 +78,6 @@ export default function EquipmentToolbar({
           <Select value={sortBy} onChange={onSortByChange} style={{ width: 110 }}>
             {SORT_OPTS.filter(o => !statusGroup || o.groups.includes(statusGroup)).map(o => <Select.Option key={o.value} value={o.value}>{o.label}</Select.Option>)}
           </Select>
-          {canUpload && <Button type="primary" icon={<UploadOutlined />} onClick={onUploadOpen} disabled={trashMode}>批量上传</Button>}
         </Space>
         <Space>
           <span style={{ visibility: selectedRowKeys.length > 0 && !trashMode ? 'visible' : 'hidden' }}>
